@@ -30,5 +30,7 @@
 
 ```bash
 npm test           # vitest (全 25 テスト)
-npx vestigium list # logs dir 配下を一覧
 ```
+
+- CLI と読み取り部分は C++ (`cpp/`)。仕様とビルドは [spec/feature/cli.md](./spec/feature/cli.md)
+- C++ から書く部品は Portus の `portus/vestigium.hpp`。ここに重ねて作らない

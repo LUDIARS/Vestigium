@@ -5,7 +5,7 @@
 > AI エージェントは MCP 越しに必要な service のログを引ける。
 
 - npm: `@ludiars/vestigium`
-- standalone CLI: `npx vestigium tail <service>`
+- standalone CLI (C++): `vestigium tail <service>`
 - ファイル仕様 / 詳細: [DESIGN.md](./DESIGN.md)
 
 ## 構成
@@ -74,12 +74,15 @@ redirectChild(child, { writer });
 ## CLI
 
 ```bash
-npx vestigium list                       # service 一覧
-npx vestigium tail cernere -n 50         # 当日ログ追跡 (日付境界で auto-roll)
-npx vestigium recent cernere --level error,warn
-npx vestigium search cernere actio --pattern "ECONNRESET"
-npx vestigium sweep --retention 14       # 古いログ削除
+vestigium list                       # service 一覧
+vestigium tail cernere -n 50         # 当日ログ追跡 (日付境界で auto-roll)
+vestigium recent cernere --level error,warn
+vestigium search cernere actio --pattern "ECONNRESET"
+vestigium sweep --retention 14       # 古いログ削除
 ```
+
+`vestigium` は C++ の実行ファイル。ビルドの方法と TS 版との違いは [CLI の仕様](./spec/feature/cli.md) を参照。
+C++ から読むときは `vestigium_reader` (`vestigium/log_reader.hpp` ほか)、書くときは Portus の `portus/vestigium.hpp` を使う。
 
 ## Config
 

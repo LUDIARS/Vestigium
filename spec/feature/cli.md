@@ -1,0 +1,47 @@
+# CLI と読み取り部分 (C++)
+
+`<logsDir>/<service>/YYYY-MM-DD.jsonl` ([DESIGN.md §2](../../DESIGN.md)) を読む `vestigium` コマンドと、その中身のライブラリ `vestigium_reader`。TS 版 (`src/cli/`、`src/reader/`、`src/rotator.ts` の `sweep`) を置き換える。
+
+ログを書く C++ の部品は Portus の `portus/vestigium.hpp` (`VestigiumSink`) が持つ。このリポには作らない。
+
+## コマンド
+
+| コマンド | 動き |
+| --- | --- |
+| `tail <service> [-n 50]` | 当日のファイルの末尾を出し、1 秒ごとに追記を出す。UTC の日付が変わると次のファイルへ移る。Ctrl+C で終了コード 0 |
+| `list` | サービスの一覧と、最新のファイルの最後の行の時刻 |
+| `recent <service> [-n 200] [--level error,warn]` | 直近の行を古い順に出す。日別ファイルごとに末尾 256 KiB まで |
+| `search <service>... --pattern <regex> [-n 200]` | 各サービスの直近 5,000 行の `msg` を JavaScript の正規表現 (大文字と小文字を区別しない) で探し、`ts` の順に出す |
+| `sweep [--retention 14] [--dry-run]` | 保持日数を過ぎた日別ファイル (`.jsonl`、`.jsonl.gz`) を消す。0 で何もしない。当日のファイルは消さない |
+
+置き場所は `--logs-dir`、`VESTIGIUM_LOGS_DIR`、`<cwd>/logs` の順。1 行の形は `<ISO 時刻> <LEVEL> <service> [<channel>] <msg> <ctx>` で、`channel` が `app` のときは省く。出力は UTF-8 と LF。
+
+終了コードは、成功が 0、使い方の誤りが 2、それ以外の失敗が 1。
+
+## TS 版から変えた動き
+
+同じ入力なら標準出力・標準エラー・終了コードは TS 版と同じ。次だけが違う。
+
+- **`list`**: サービス名になれないディレクトリを飛ばす。TS 版は、VictoriaLogs への書き出し役が作る `.vestigium-victorialogs/` に当たると `invalid service code` で止まり、一覧が出ない。
+- **`sweep`**: 消せなかったファイルを `removed` に数えず `kept` に数え、標準エラーに理由を出して終了コード 1 にする。TS 版は消したことにする。
+- **`tail`**: 1 回の読み取りの境目が文字の途中に当たっても化けない。出力できない行 (`ts` が日時の範囲外) の後ろの行を、次の追記を待たずに出す。
+- **`search`**: 1 件の `msg` に 1 億ステップを超える時間、または 800 万件を超える途中の状態が要るパターンは、待ち続けずに失敗させる。パターンは 4,096 文字まで。
+- 入れ子が 512 段を超える行は読み飛ばす。
+- ファイルの読み取りに失敗したときの文面は、Node の文ではなく OS のエラー番号を出す。
+
+正規表現は `cpp/src/regex/` が照合する。`std::regex` は後読みと名前付きグループが無く、長い `msg` でスタックがあふれるため使わない。大文字と小文字の対応表は Node 22 の `toUpperCase` から作った。
+
+## ビルド
+
+VS 2026 と CMake 4.2 以上。Portus と Lorica、OpenSSL の置き場所は [README の sink の手順](../../README.md#victorialogs-への書き出し) と同じ。Portus は `portus/text.hpp` と `JsonLoneSurrogate` を持つ版 (2026-12-23 の main、`19a7c02` で確認) が要る。sink だけをビルドするときは、これより古い Portus のままでよい。
+
+```powershell
+cmake -S cpp -B .local/cli-build -G "Visual Studio 18 2026" -A x64 -DPORTUS_SOURCE_DIR="$env:ARS_ROOT/Portus/cpp" -DCMAKE_PREFIX_PATH="$env:ARS_ROOT/.toolchains/lorica-7972dea;C:/Program Files/OpenSSL-Win64"
+cmake --build .local/cli-build --config Release
+ctest --test-dir .local/cli-build -C Release --output-on-failure
+```
+
+## テスト
+
+- `cpp/tests/reader_test.cpp`: 行の読み取り、置き場所、直近の行、検索、正規表現、追従、掃除、引数。
+- `cpp/tests/compat/compare-cli.mjs`: TS 版と C++ 版に同じ入力を渡して比べる。決まったコマンドのほか、乱数で作った正規表現とログの行、追記中の `tail` を通す。TS 版を消すときに一緒に消す。
