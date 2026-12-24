@@ -109,17 +109,15 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install cmake==$env:CMAKE_VERSION
-          # 本番と同じ OpenSSL 3。 版を書かないと 4 が入り、 Portus が使う関数が廃止予定になって MSVC で止まる
-          $version = choco search openssl --exact --all-versions --limit-output |
-            Where-Object { $_ -match '^openssl\|3\.[0-9.]+$' } | ForEach-Object { [version]($_ -split '\|')[1] } |
-            Sort-Object -Descending | Select-Object -First 1
-          if (-not $version) { throw "OpenSSL 3 package not found" }
-          choco install openssl --version $version --no-progress -y
-          # 版によって入る場所が違う
+          # runner に入っている OpenSSL を使う。 本番と同じ 3 でなければ止める
           $root = @("C:\Program Files\OpenSSL", "C:\Program Files\OpenSSL-Win64") |
-            Where-Object { Test-Path (Join-Path $_ "include\openssl\crypto.h") } | Select-Object -First 1
-          if (-not $root) { throw "OpenSSL headers not found after choco install" }
+            Where-Object { Test-Path (Join-Path $_ "include\openssl\opensslv.h") } | Select-Object -First 1
+          if (-not $root) { throw "OpenSSL headers not found on the runner" }
+          if (-not (Select-String -Quiet -Path (Join-Path $root "include\openssl\opensslv.h") -Pattern "OPENSSL_VERSION_MAJOR\s+3\b")) {
+            throw "$root is not OpenSSL 3"
+          }
           "OPENSSL_ROOT_DIR=$root" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Join-Path $root "bin" | Out-File -FilePath $env:GITHUB_PATH -Append
       - name: Lorica
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
