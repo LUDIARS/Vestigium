@@ -1,0 +1,130 @@
+# C++ (cpp/) のビルドとテスト。 C++ の規約が求める Clang と MSVC に、 本社PCのビルドで使う clang-cl を足す。
+# Portus と Lorica は、 本番のビルドと praesidium.json が指す版に合わせる。
+name: cpp
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpp-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  CMAKE_VERSION: 4.2.3
+  PORTUS_REF: 19a7c0296f0438aa464f672c4009bf8b78fa5049
+  LORICA_REF: 7972dea5e01fe56f5514573ab4d0c8460ff8e471
+  # 依存の書庫には ASCII 以外の名前があり、 CMake は UTF-8 のロケールでないと展開できない
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+
+jobs:
+  linux:
+    name: linux-${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: clang
+            flags: ""
+          - name: clang-asan-ubsan
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LUDIARS/Portus
+          ref: ${{ env.PORTUS_REF }}
+          path: deps/portus
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LUDIARS/Lorica
+          ref: ${{ env.LORICA_REF }}
+          path: deps/lorica
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 libssl-dev ninja-build
+          python -m pip install cmake==$CMAKE_VERSION
+      - name: Lorica
+        run: |
+          cmake -S deps/lorica -B build/lorica -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-18 -DLORICA_BUILD_TESTS=OFF
+          cmake --build build/lorica
+          cmake --install build/lorica --prefix "$PWD/deps/prefix"
+      - name: Configure
+        run: >
+          cmake -S cpp -B build/vestigium -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
+          "-DCMAKE_C_FLAGS=${{ matrix.flags }}" "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
+          -DCMAKE_PREFIX_PATH="$PWD/deps/prefix" -DPORTUS_SOURCE_DIR="$PWD/deps/portus/cpp"
+      - name: Build
+        run: cmake --build build/vestigium --parallel 4
+      - name: Test
+        run: ctest --test-dir build/vestigium --output-on-failure --no-tests=error
+
+  windows:
+    name: windows-${{ matrix.compiler }}
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [cl, clang-cl]
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LUDIARS/Portus
+          ref: ${{ env.PORTUS_REF }}
+          path: deps/portus
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: LUDIARS/Lorica
+          ref: ${{ env.LORICA_REF }}
+          path: deps/lorica
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Toolchain
+        shell: pwsh
+        run: |
+          python -m pip install cmake==$env:CMAKE_VERSION
+          choco install openssl --no-progress -y
+          # 版によって入る場所が違う
+          $root = @("C:\Program Files\OpenSSL", "C:\Program Files\OpenSSL-Win64") |
+            Where-Object { Test-Path (Join-Path $_ "include\openssl\crypto.h") } | Select-Object -First 1
+          if (-not $root) { throw "OpenSSL headers not found after choco install" }
+          "OPENSSL_ROOT_DIR=$root" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Lorica
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S deps/lorica -B build/lorica -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DLORICA_BUILD_TESTS=OFF || exit /b 1
+          cmake --build build/lorica || exit /b 1
+          cmake --install build/lorica --prefix "%CD%/deps/prefix" || exit /b 1
+      - name: Configure and build
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S cpp -B build/vestigium -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_PREFIX_PATH="%CD%/deps/prefix" -DPORTUS_SOURCE_DIR="%CD%/deps/portus/cpp" || exit /b 1
+          cmake --build build/vestigium --parallel 4 -- -k 0 || exit /b 1
+      - name: Test
+        run: ctest --test-dir build/vestigium --output-on-failure --no-tests=error
