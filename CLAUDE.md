@@ -2,7 +2,7 @@
 
 - 略称: Vg
 - 主要 doc: [README.md](./README.md) / [DESIGN.md](./DESIGN.md)
-- 立ち位置: LUDIARS サービス横断のログ収集ライブラリ (writer + reader + CLI)
+- 立ち位置: LUDIARS サービス横断のログ収集ライブラリ (書く側は TS、読む側と CLI は C++)
 - monitor 側 (file-tail / error detection / MCP server) は **Concordia** 側に住む
   - Concordia の `src/observability/log/file-tail.ts`
   - Concordia の `src/observability/log/vestigium-reader.ts` (spec の subset 再実装)
@@ -29,7 +29,7 @@
 ## 起動 / 確認
 
 ```bash
-npm test           # vitest (全 25 テスト)
+npm test           # vitest (書く側の TS)
 ```
 
 - CLI と読み取り部分は C++ (`cpp/`)。仕様とビルドは [spec/feature/cli.md](./spec/feature/cli.md)
