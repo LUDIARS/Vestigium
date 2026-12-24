@@ -1,4 +1,4 @@
-// Domain: cli-and-support
+// Domain: search-pattern
 #include "regex/program.hpp"
 
 #include "regex/fold.hpp"

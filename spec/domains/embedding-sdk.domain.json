@@ -3,7 +3,13 @@
   "description": "各サービスへ組み込む SDK。 呼び出し口と設定の解決。",
   "presetRules": [],
   "templateRules": [],
+  "specRefs": [
+    "DESIGN.md"
+  ],
   "membership": [
+    {
+      "pathPattern": "^src/index\\.ts$"
+    },
     {
       "pathPattern": "^src/sdk/(?:.*/)?[^/]+$"
     },
