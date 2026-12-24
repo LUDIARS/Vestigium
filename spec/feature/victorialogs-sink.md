@@ -50,6 +50,8 @@ Excubitor の catalog は `127.0.0.1:9428`、データ領域 `.local/victorialog
 - C-4 formatDiagnostic(diagnostic, epochMs): 診断種別と入力位置の範囲を JSONL に記録し、元の行データを含めない
 - HTTP 失敗後の再送、成功後の再走査と日次 rename、UTF-8 の部分行、入力ファイルの保持を回帰テストで確認する。
 
+受け入れ条件は `augur.contracts.json` に登録し、`cpp/src/*.contract.hpp` の述語で観測する。`cpp/src/augur/contract_runtime.hpp` は Augur のひな形の写しなので、手で直さず `augur contracts runtime sync` で更新する。
+
 ## C++ 版への移行
 
 C++ 版の処理は、配備済み Portus の HTTP・JSON・SHA-256 と、インストール済み Lorica を使う。ビルドには VS 2026 の C++23 と CMake 4.2 以上を使う。CMake に `PORTUS_SOURCE_DIR` で Portus の `cpp/` の場所を指定し、`CMAKE_PREFIX_PATH` で Lorica のインストール先を指定する。設定・ビルド時に依存の取得処理は行わない。送信時の通信先は設定された VictoriaLogs の HTTP(S) オリジンのみで、認証情報付き URL を拒否し、応答のリダイレクトには従わない。
