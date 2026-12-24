@@ -53,6 +53,14 @@ cmake --build .local/cli-build --config Release
 ctest --test-dir .local/cli-build -C Release --output-on-failure
 ```
 
+Ninja では `cpp/` で `cmake --preset <名前>`、`cmake --build --preset <名前>`、`ctest --preset <名前>` の順に使う。Portus と Lorica の場所は上と同じ `-D` で渡す。
+
+- `ninja-dev`: 手元の開発用 (Debug)。
+- `verify`: 警告をすべてエラーにする。CI の Clang、MSVC、clang-cl はこれを使う。
+- `asan-ubsan`: `verify` に ASan と UBSan を足す。
+
+標準、警告、sanitizer の設定は `cpp/cmake/LudiarsCxxBaseline.cmake` にある。AIFormat の `cpp/` の同期コピーなので、このリポジトリでは書き換えない。標準ライブラリの hardening は Lorica が全 target に付けるので、`LUDIARS_CXX_HARDENING` は使わない。
+
 ## テスト
 
 - `cpp/tests/reader_test.cpp`: 行の読み取り、置き場所、直近の行、検索、正規表現、追従、掃除、引数。
