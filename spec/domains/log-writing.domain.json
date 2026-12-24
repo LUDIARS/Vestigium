@@ -1,15 +1,20 @@
 {
   "name": "log-writing",
-  "description": "ログの書き出し。 JSONL への追記とローテーション。",
+  "description": "ログの書き出し。 JSONL への追記とローテーション、 1 行の形と置き場所の決まり。",
   "presetRules": [],
   "templateRules": [],
-  "specRefs": ["DESIGN.md"],
+  "specRefs": [
+    "DESIGN.md"
+  ],
   "membership": [
     {
       "pathPattern": "(^|/)src/writer(?:-error)?(?:\\.test)?\\.ts$"
     },
     {
       "pathPattern": "(^|/)src/rotator(?:\\.test)?\\.ts$"
+    },
+    {
+      "pathPattern": "^src/util/(?:jsonl|paths)(?:\\.test)?\\.ts$"
     }
   ]
 }

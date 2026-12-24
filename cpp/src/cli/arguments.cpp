@@ -1,4 +1,4 @@
-// Domain: cli-and-support
+// Domain: log-cli
 #include "cli/arguments.hpp"
 
 #include <limits>

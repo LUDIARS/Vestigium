@@ -1,12 +1,17 @@
 {
   "name": "log-reading",
-  "description": "ログの読み取り。 収集側が使う走査と整形。",
+  "description": "ログの読み取り。 走査、 追従、 検索、 保持日数を過ぎたファイルの掃除、 1 行の整形。",
   "presetRules": [],
   "templateRules": [],
-  "specRefs": ["spec/feature/cli.md"],
+  "specRefs": [
+    "spec/feature/cli.md"
+  ],
   "membership": [
     {
       "pathPattern": "^cpp/(?:src|include/vestigium)/log_[^/]+$"
+    },
+    {
+      "pathPattern": "^cpp/tests/reader_test\\.cpp$"
     }
   ]
 }

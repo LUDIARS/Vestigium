@@ -1,4 +1,4 @@
-// Domain: cli-and-support
+// Domain: log-cli
 #pragma once
 
 #include <map>

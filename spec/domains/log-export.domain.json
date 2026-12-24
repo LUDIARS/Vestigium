@@ -3,10 +3,33 @@
   "description": "既存の JSONL ログを VictoriaLogs に書き出す処理と配備設定。",
   "presetRules": [],
   "templateRules": [],
+  "specRefs": [
+    "spec/feature/victorialogs-sink.md"
+  ],
   "membership": [
-    { "pathPattern": "^src/sink/(?:.*/)?[^/]+$" },
-    { "pathPattern": "^cpp/(?!src/cli/|src/regex/|src/log_|include/vestigium/(?:log_|regex\\.)|tests/reader_test\\.cpp$)" },
-    { "pathPattern": "^excubitor\\.catalog\\.yaml$" },
-    { "pathPattern": "^augur\\.(contracts|inject)\\.json$" }
+    {
+      "pathPattern": "^cpp/include/vestigium/(?:batch|checkpoint_key|checkpoints|export|record|sources|victoria_http)\\.hpp$"
+    },
+    {
+      "pathPattern": "^cpp/src/(?:batch|checkpoint_key|checkpoints|diagnostics|export|main|record|source_identity|sources|timestamp|victoria_http|windows_handle)\\.[ch]pp$"
+    },
+    {
+      "pathPattern": "^cpp/src/[^/]+\\.contract\\.hpp$"
+    },
+    {
+      "pathPattern": "^cpp/src/augur/contract_runtime\\.hpp$"
+    },
+    {
+      "pathPattern": "^cpp/tests/(?:export|sink)_test\\.cpp$"
+    },
+    {
+      "pathPattern": "^cpp/CMakeLists\\.txt$"
+    },
+    {
+      "pathPattern": "^excubitor\\.catalog\\.yaml$"
+    },
+    {
+      "pathPattern": "^augur\\.(?:contracts|inject)\\.json$"
+    }
   ]
 }
