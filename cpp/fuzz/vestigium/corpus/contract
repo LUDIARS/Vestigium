@@ -1,0 +1,1 @@
+{"time":"2026-12-25T00:00:00.000Z","msg":"contract violated","ctx":{"contract":"C-1","id":"9badba54","where":"a.cpp:1","phase":"pre","observed_at":"2026-12-25T00:00:00.000Z","reason":"x"}}

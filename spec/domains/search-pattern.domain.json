@@ -12,6 +12,9 @@
     },
     {
       "pathPattern": "^cpp/include/vestigium/regex\\.hpp$"
+    },
+    {
+      "pathPattern": "^cpp/fuzz/regex/[^/]+\\.cpp$"
     }
   ]
 }

@@ -24,12 +24,21 @@
       "cacheVariables": {
         "LUDIARS_CXX_SANITIZE": "asan-ubsan"
       }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "asan-ubsan",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-fsanitize=fuzzer-no-link",
+        "VESTIGIUM_BUILD_FUZZERS": true
+      }
     }
   ],
   "buildPresets": [
     { "name": "ninja-dev", "configurePreset": "ninja-dev" },
     { "name": "verify", "configurePreset": "verify" },
-    { "name": "asan-ubsan", "configurePreset": "asan-ubsan" }
+    { "name": "asan-ubsan", "configurePreset": "asan-ubsan" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
   ],
   "testPresets": [
     {

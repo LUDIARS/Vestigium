@@ -8,6 +8,7 @@ logs/
 .local/ninja-dev/
 .local/verify/
 .local/asan-ubsan/
+.local/fuzz/
 .vitest-tmp/
 .DS_Store
 

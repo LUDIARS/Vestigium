@@ -12,6 +12,9 @@
     },
     {
       "pathPattern": "^cpp/tests/reader_test\\.cpp$"
+    },
+    {
+      "pathPattern": "^cpp/fuzz/log_reader/[^/]+\\.cpp$"
     }
   ]
 }

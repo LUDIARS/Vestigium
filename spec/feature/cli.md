@@ -57,7 +57,8 @@ Ninja では `cpp/` で `cmake --preset <名前>`、`cmake --build --preset <名
 
 - `ninja-dev`: 手元の開発用 (Debug)。
 - `verify`: 警告をすべてエラーにする。CI の Clang、MSVC、clang-cl はこれを使う。
-- `asan-ubsan`: `verify` に ASan と UBSan を足す。
+- `asan-ubsan`: `verify` に ASan と UBSan を足す。Clang では符号なし整数の桁あふれと、値が変わる暗黙の変換も調べる。
+- `fuzz`: libFuzzer のプログラムも作る (Linux の Clang)。使い方は下の「テスト」にある。
 
 標準、警告、sanitizer の設定は `cpp/cmake/LudiarsCxxBaseline.cmake` にある。AIFormat の `cpp/` の同期コピーなので、このリポジトリでは書き換えない。標準ライブラリの hardening は Lorica が全 target に付けるので、`LUDIARS_CXX_HARDENING` は使わない。
 
@@ -65,3 +66,17 @@ Ninja では `cpp/` で `cmake --preset <名前>`、`cmake --build --preset <名
 
 - `cpp/tests/reader_test.cpp`: 行の読み取り、置き場所、直近の行、検索、正規表現、追従、掃除、引数。
 - TS 版との比較は、TS 版があった `6b33ade` の `cpp/tests/compat/compare-cli.mjs` で行った。
+
+壊れた入力のテストは `cpp/fuzz/` に置く。クラッシュ、仕様に無い例外、下の約束を破った結果を失敗とする。
+
+- `cpp/fuzz/log_reader/fuzz_log_record.cpp`: ログの行。受け付けた行は、正しい UTF-8 の 1 行として表示できる。
+- `cpp/fuzz/regex/fuzz_regex.cpp`: 1 行目を正規表現、残りを本文とする。投げてよい例外は、`RegexError` と、ステップ数か量の上限の `std::runtime_error` だけ。
+- `cpp/fuzz/vestigium/fuzz_batch.cpp`: [VictoriaLogs への書き出し](./victorialogs-sink.md) の行の変換。
+
+それぞれの `corpus/` の入力は、`cpp/fuzz/replay_main.cpp` が CTest の `fuzz_corpus_*` として毎回流す。クラッシュした入力を見つけたら、そこへ足す。
+
+長く流すときは `fuzz` の preset でビルドする。正規表現は組み合わせで遅くなるので、入力を短くする。書き出しの契約ログは要らないので、置き場所を無効にする。
+
+```sh
+VESTIGIUM_LOGS_DIR=/dev/null .local/fuzz/fuzz/vestigium_fuzz_regex -max_len=24 -max_total_time=60 <作業用ディレクトリ> cpp/fuzz/regex/corpus
+```

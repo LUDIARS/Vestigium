@@ -6,6 +6,12 @@
   "membership": [
     {
       "pathPattern": "^scripts/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "^cpp/fuzz/replay_main\\.cpp$"
     }
+  ],
+  "specRefs": [
+    "spec/feature/cli.md"
   ]
 }

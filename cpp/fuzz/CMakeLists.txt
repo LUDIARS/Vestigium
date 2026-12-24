@@ -1,0 +1,27 @@
+# Each entry is LLVMFuzzerTestOneInput in fuzz/<module>/<name>.cpp, with its inputs in fuzz/<module>/corpus.
+function(vestigium_add_fuzz name module library)
+    if(BUILD_TESTING)
+        # Replays the corpus with any compiler. An exception or a crash fails the test.
+        set(replay vestigium_${name}_replay)
+        add_executable(${replay} ${module}/${name}.cpp replay_main.cpp)
+        target_link_libraries(${replay} PRIVATE ${library})
+        vestigium_setup_target(${replay})
+        string(REGEX REPLACE "^fuzz_" "fuzz_corpus_" test_name ${name})
+        add_test(NAME ${test_name} COMMAND ${replay} "${CMAKE_CURRENT_SOURCE_DIR}/${module}/corpus")
+        set_tests_properties(${test_name} PROPERTIES LABELS sanitize)
+    endif()
+    if(VESTIGIUM_BUILD_FUZZERS)
+        add_executable(vestigium_${name} ${module}/${name}.cpp)
+        target_link_libraries(vestigium_${name} PRIVATE ${library})
+        target_link_options(vestigium_${name} PRIVATE -fsanitize=fuzzer)
+        vestigium_setup_target(vestigium_${name})
+    endif()
+endfunction()
+
+if(VESTIGIUM_BUILD_FUZZERS AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "VESTIGIUM_BUILD_FUZZERS needs Clang")
+endif()
+
+vestigium_add_fuzz(fuzz_log_record log_reader vestigium_reader)
+vestigium_add_fuzz(fuzz_regex regex vestigium_reader)
+vestigium_add_fuzz(fuzz_batch vestigium vestigium_sink_core)
