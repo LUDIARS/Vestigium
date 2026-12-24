@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
-#include <string_view>
+#include <string>
 
 namespace vestigium {
 
@@ -27,13 +27,13 @@ struct SkippedRows {
 
 // Describe a scan problem without retaining the original log payload.
 struct ExportDiagnostic {
-    std::string_view event;
+    std::string event;
     std::filesystem::path source;
-    std::string_view message;
+    std::string message;
     std::optional<SkippedRows> skipped = {};
 };
 
-// The diagnostic and its string views are valid only for the duration of the callback.
+// Copy the diagnostic to keep it after the callback.
 using DiagnosticReporter = std::function<void(const ExportDiagnostic&)>;
 
 // Walk one opening snapshot of each log. A destination failure ends the pass.
