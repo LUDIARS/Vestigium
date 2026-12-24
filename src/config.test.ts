@@ -12,8 +12,12 @@ describe('config', () => {
     const c = resolveConfig({ serviceCode: 'cernere' });
     expect(c.retentionDays).toBe(14);
     expect(c.captureConsole).toBe(false);
-    expect(c.pinoTransport).toBe(false);
     expect(c.sweepIntervalMs).toBeGreaterThan(0);
+  });
+
+  it('ignores the removed pinoTransport key that services still pass', () => {
+    const c = resolveConfig({ serviceCode: 'cernere', pinoTransport: false });
+    expect(c).not.toHaveProperty('pinoTransport');
   });
 
   it('rejects invalid service code', () => {

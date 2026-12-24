@@ -6,23 +6,20 @@
  *   - createWriter(opts)     : 低レベル writer 単体
  *   - sweep(opts)            : retention sweep を 1 回実行
  *   - startSweeper(opts)     : 周期 sweeper
- *   - reader subpath         : tail / recent / search / listServices
- *   - sdk subpath            : hookConsole / createPinoDestination / redirectChild
+ *   - sdk subpath            : hookConsole
+ *
+ * 読む側と CLI は C++ (cpp/、 spec/feature/cli.md)。
  */
 
 import { resolveConfig } from './config.js';
 import { createWriter, type Writer } from './writer.js';
 import { startSweeper, type SweeperHandle } from './rotator.js';
 import { hookConsole, type ConsoleHook } from './sdk/console.js';
-import { createPinoDestination } from './sdk/logger.js';
-import type { Writable } from 'node:stream';
 
 export interface Vestigium {
   writer: Writer;
   logsDir: string;
   serviceCode: string;
-  /** pinoTransport=true 時、 pino({}, dest) の dest に渡す Writable */
-  pinoDestination?: Writable;
   /** captureConsole=true 時、 unhook できるハンドル */
   consoleHook?: ConsoleHook;
   sweeper: SweeperHandle;
@@ -44,15 +41,10 @@ export function install(input: unknown): Vestigium {
   if (config.captureConsole) {
     consoleHook = hookConsole({ writer });
   }
-  let pinoDestination: Writable | undefined;
-  if (config.pinoTransport) {
-    pinoDestination = createPinoDestination({ writer });
-  }
   return {
     writer,
     logsDir: writer.logsDir,
     serviceCode: writer.serviceCode,
-    pinoDestination,
     consoleHook,
     sweeper,
     async shutdown() {

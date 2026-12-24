@@ -20,8 +20,6 @@ Vestigium 自体は **常駐 service ではなくライブラリ**。 「dev ser
 npm test        # vitest run (TS の SDK)
 npm run typecheck
 ctest --test-dir .local/cli-build -C Release --output-on-failure    # C++
-# TS 版と C++ 版の CLI に同じ入力を渡して比べる (Node 22.18 以上。npm install は要らない)
-node cpp/tests/compat/compare-cli.mjs .local/cli-build/Release/vestigium.exe
 ```
 
 ## 3. サービスに組込む
