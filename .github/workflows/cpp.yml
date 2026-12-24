@@ -109,7 +109,12 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install cmake==$env:CMAKE_VERSION
-          choco install openssl --no-progress -y
+          # 本番と同じ OpenSSL 3。 版を書かないと 4 が入り、 Portus が使う関数が廃止予定になって MSVC で止まる
+          $version = choco search openssl --exact --all-versions --limit-output |
+            Where-Object { $_ -match '^openssl\|3\.[0-9.]+$' } | ForEach-Object { [version]($_ -split '\|')[1] } |
+            Sort-Object -Descending | Select-Object -First 1
+          if (-not $version) { throw "OpenSSL 3 package not found" }
+          choco install openssl --version $version --no-progress -y
           # 版によって入る場所が違う
           $root = @("C:\Program Files\OpenSSL", "C:\Program Files\OpenSSL-Win64") |
             Where-Object { Test-Path (Join-Path $_ "include\openssl\crypto.h") } | Select-Object -First 1
