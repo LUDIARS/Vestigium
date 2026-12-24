@@ -1,0 +1,17 @@
+{
+  "name": "search-pattern",
+  "description": "検索に使う JavaScript 互換の正規表現。 構文の読み取り、 命令列への変換、 照合。",
+  "presetRules": [],
+  "templateRules": [],
+  "specRefs": [
+    "spec/feature/cli.md"
+  ],
+  "membership": [
+    {
+      "pathPattern": "^cpp/src/regex/[^/]+$"
+    },
+    {
+      "pathPattern": "^cpp/include/vestigium/regex\\.hpp$"
+    }
+  ]
+}

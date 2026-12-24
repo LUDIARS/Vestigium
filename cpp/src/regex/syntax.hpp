@@ -1,4 +1,4 @@
-// Domain: cli-and-support
+// Domain: search-pattern
 #pragma once
 
 #include <cstdint>
