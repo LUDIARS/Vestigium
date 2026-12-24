@@ -1,6 +1,6 @@
 # CLI と読み取り部分 (C++)
 
-`<logsDir>/<service>/YYYY-MM-DD.jsonl` ([DESIGN.md §2](../../DESIGN.md)) を読む `vestigium` コマンドと、その中身のライブラリ `vestigium_reader`。TS 版 (`src/cli/`、`src/reader/`、`src/rotator.ts` の `sweep`) を置き換える。
+`<logsDir>/<service>/YYYY-MM-DD.jsonl` ([DESIGN.md §2](../../DESIGN.md)) を読む `vestigium` コマンドと、その中身のライブラリ `vestigium_reader`。以前の TS 版 (`npx vestigium` と `@ludiars/vestigium/reader`) を置き換えた。
 
 ログを書く C++ の部品は Portus の `portus/vestigium.hpp` (`VestigiumSink`) が持つ。このリポには作らない。
 
@@ -20,7 +20,7 @@
 
 ## TS 版から変えた動き
 
-同じ入力なら標準出力・標準エラー・終了コードは TS 版と同じ。次だけが違う。
+同じ入力なら標準出力・標準エラー・終了コードは、消した TS 版と同じ。次だけが違う。
 
 - **`list`**: サービス名になれないディレクトリを飛ばす。TS 版は、VictoriaLogs への書き出し役が作る `.vestigium-victorialogs/` に当たると `invalid service code` で止まり、一覧が出ない。
 - **`sweep`**: 消せなかったファイルを `removed` に数えず `kept` に数え、標準エラーに理由を出して終了コード 1 にする。TS 版は消したことにする。
@@ -45,4 +45,4 @@ ctest --test-dir .local/cli-build -C Release --output-on-failure
 ## テスト
 
 - `cpp/tests/reader_test.cpp`: 行の読み取り、置き場所、直近の行、検索、正規表現、追従、掃除、引数。
-- `cpp/tests/compat/compare-cli.mjs`: TS 版と C++ 版に同じ入力を渡して比べる。決まったコマンドのほか、乱数で作った正規表現とログの行、追記中の `tail` を通す。TS 版を消すときに一緒に消す。
+- TS 版との比較は、TS 版があった `6b33ade` の `cpp/tests/compat/compare-cli.mjs` で行った。

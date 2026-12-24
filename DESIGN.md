@@ -115,20 +115,16 @@ const vestigium = install({
   logsDir: undefined,          // 省略時 env or cwd/logs
   retentionDays: 14,
   captureConsole: true,        // console.log/error をフック
-  pinoTransport: true,         // pino logger を返す
 });
 
-vestigium.logger.info({ req_id: 'abc' }, 'boot complete');
+vestigium.writer.write({ level: 'info', msg: 'boot complete', ctx: { req_id: 'abc' } });
 await vestigium.shutdown();    // graceful close
 ```
 
 ### 3.2 個別 API
 
 - `createWriter({serviceCode, logsDir})` — 低レベル writer
-- `createPinoTransport({serviceCode})` — pino transport (子 process なし)
 - `hookConsole({writer})` — global console を hook
-- `redirectChild(child, {serviceCode, channelStdout, channelStderr})` —
-  child_process の stdout/stderr を line-by-line に Vestigium へ流す
 - `createLlmEmitter({writer, serviceCode})` — §2.4 規約の型付き emitter (計画,
   別 PR): `emitter.call({session_id, model, in_tokens, out_tokens, cost_usd})` /
   `emitter.sessionStart(session_id)` / `emitter.sessionEnd(session_id)`
@@ -138,9 +134,6 @@ await vestigium.shutdown();    // graceful close
 Concordia の manager.ts は引き続き spawn するが、 spawn 時に
 `VESTIGIUM_LOGS_DIR` と `VESTIGIUM_SERVICE_CODE` を env で渡す方針。
 spawn される側 (Node) は起動時に `install()` を呼ぶだけで file 出力が成立する。
-
-spawn される側が install を呼んでいない場合の fallback として、 Concordia 側で
-`redirectChild()` を使って外側から JSONL を書く (移行期の互換)。
 
 ### 3.4 writer の終了境界
 
@@ -196,8 +189,7 @@ Actio #2033 の登録テストでは、旧日 stream が開く前に最新日の
 
 ## 6. CLI (standalone)
 
-C++ の実行ファイル `vestigium` ([仕様とビルド](./spec/feature/cli.md))。TS 版 (`npx vestigium`) は、
-TS の SDK を使うサービスがなくなるまで残す。
+C++ の実行ファイル `vestigium` ([仕様とビルド](./spec/feature/cli.md))。
 
 `vestigium tail <service> [-n 50]` — 当日 file を follow
 `vestigium list` — log dir 配下の service 一覧
@@ -226,7 +218,6 @@ TS の SDK を使うサービスがなくなるまで残す。
 
 ## 9. 依存
 
-- `pino` (peer dep) — pino transport 用
 - `zod` — config schema
 - `@modelcontextprotocol/sdk` — Concordia 側 MCP server で使用
 - dev: `vitest`, `typescript`, `@types/node`
@@ -238,6 +229,5 @@ vitest で以下を検証:
 - writer: 単一行 / multi-line / 日付境界 / 並行 write の order safety
 - rotator: retention 超過ファイル削除 / `retentionDays=0` で無効
 - config: zod 解釈 / env 上書き
-- sdk: hookConsole が console.log を JSONL に流す / pino transport が level
-  を正しく載せる
+- sdk: hookConsole が console.log を JSONL に流す
 - file-tail (Concordia 側): YYYY-MM-DD 境界でファイル切替を追従する

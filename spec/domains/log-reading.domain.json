@@ -7,9 +7,6 @@
   "membership": [
     {
       "pathPattern": "^cpp/(?:src|include/vestigium)/log_[^/]+$"
-    },
-    {
-      "pathPattern": "^src/reader/(?:.*/)?[^/]+$"
     }
   ]
 }
