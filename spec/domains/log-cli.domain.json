@@ -1,0 +1,20 @@
+{
+  "name": "log-cli",
+  "description": "vestigium コマンド。 引数の解釈と、 各コマンドの出力と終了コード。",
+  "presetRules": [],
+  "templateRules": [],
+  "specRefs": [
+    "spec/feature/cli.md"
+  ],
+  "membership": [
+    {
+      "pathPattern": "^cpp/src/cli/[^/]+$"
+    },
+    {
+      "pathPattern": "^src/cli/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "^cpp/tests/compat/[^/]+$"
+    }
+  ]
+}
