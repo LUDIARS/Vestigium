@@ -1,3 +1,4 @@
+// Domain: log-export
 #pragma once
 
 #ifdef _WIN32

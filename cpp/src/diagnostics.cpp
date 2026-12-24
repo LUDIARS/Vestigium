@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "diagnostics.hpp"
 
 #include <chrono>

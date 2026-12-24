@@ -1,3 +1,4 @@
+// Domain: cli-and-support
 #include "cli/arguments.hpp"
 #include "vestigium/log_directory.hpp"
 #include "vestigium/log_reader.hpp"

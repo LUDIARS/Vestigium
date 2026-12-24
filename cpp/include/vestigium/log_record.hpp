@@ -1,3 +1,4 @@
+// Domain: log-reading
 #pragma once
 
 #include <optional>
