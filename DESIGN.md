@@ -230,4 +230,5 @@ vitest で以下を検証:
 - rotator: retention 超過ファイル削除 / `retentionDays=0` で無効
 - config: zod 解釈 / env 上書き
 - sdk: hookConsole が console.log を JSONL に流す
+- `scripts/smoke.mjs`: ビルドした `dist/` で書き、書かれた行を読み戻す
 - file-tail (Concordia 側): YYYY-MM-DD 境界でファイル切替を追従する
