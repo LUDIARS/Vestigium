@@ -5,7 +5,7 @@
   "templateRules": [],
   "membership": [
     { "pathPattern": "^src/sink/(?:.*/)?[^/]+$" },
-    { "pathPattern": "^cpp/" },
+    { "pathPattern": "^cpp/(?!src/cli/|src/regex/|src/log_|include/vestigium/(?:log_|regex\\.)|tests/(?:reader_test\\.cpp$|compat/))" },
     { "pathPattern": "^excubitor\\.catalog\\.yaml$" },
     { "pathPattern": "^augur\\.(contracts|inject)\\.json$" }
   ]

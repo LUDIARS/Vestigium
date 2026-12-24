@@ -33,6 +33,36 @@
       ]
     },
     {
+      "file": "cpp/src/cli/arguments.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/cli/commands.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/cli/main.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
       "file": "cpp/src/diagnostics.cpp",
       "standard": "c++23",
       "includes": [
@@ -46,6 +76,58 @@
     },
     {
       "file": "cpp/src/export.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/log_directory.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/log_reader.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/log_record.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/log_sweep.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/src/log_tail.cpp",
       "standard": "c++23",
       "includes": [
         "cpp/include",
@@ -73,6 +155,52 @@
       "packages": [
         "portus-6eacf37",
         "lorica"
+      ]
+    },
+    {
+      "file": "cpp/src/regex/compiler.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/src/regex/fold.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/src/regex/matcher.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/src/regex/regex.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/src/regex/syntax.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
       ]
     },
     {
@@ -122,6 +250,17 @@
     },
     {
       "file": "cpp/tests/export_test.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
+      "file": "cpp/tests/reader_test.cpp",
       "standard": "c++23",
       "includes": [
         "cpp/include",

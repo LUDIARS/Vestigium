@@ -33,12 +33,40 @@ if(WIN32)
     lorica_harden_target(vestigium-sink)
 endif()
 
+add_library(vestigium_reader STATIC
+    src/log_directory.cpp
+    src/log_reader.cpp
+    src/log_record.cpp
+    src/log_sweep.cpp
+    src/log_tail.cpp
+    src/regex/compiler.cpp
+    src/regex/fold.cpp
+    src/regex/matcher.cpp
+    src/regex/regex.cpp
+    src/regex/syntax.cpp)
+target_include_directories(vestigium_reader PUBLIC include PRIVATE src)
+target_compile_features(vestigium_reader PUBLIC cxx_std_23)
+set_target_properties(vestigium_reader PROPERTIES CXX_EXTENSIONS OFF)
+target_link_libraries(vestigium_reader PUBLIC portus::portus)
+lorica_harden_target(vestigium_reader)
+
+add_executable(vestigium src/cli/main.cpp src/cli/arguments.cpp src/cli/commands.cpp)
+target_include_directories(vestigium PRIVATE src)
+target_link_libraries(vestigium PRIVATE vestigium_reader)
+set_target_properties(vestigium PROPERTIES CXX_EXTENSIONS OFF)
+lorica_harden_target(vestigium)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(vestigium_sink_tests tests/sink_test.cpp)
     target_link_libraries(vestigium_sink_tests PRIVATE vestigium_sink_core)
     lorica_harden_target(vestigium_sink_tests)
     add_test(NAME vestigium_sink_tests COMMAND vestigium_sink_tests)
+    add_executable(vestigium_reader_tests tests/reader_test.cpp src/cli/arguments.cpp)
+    target_include_directories(vestigium_reader_tests PRIVATE src)
+    target_link_libraries(vestigium_reader_tests PRIVATE vestigium_reader)
+    lorica_harden_target(vestigium_reader_tests)
+    add_test(NAME vestigium_reader_tests COMMAND vestigium_reader_tests)
     if(WIN32)
         add_executable(vestigium_sink_export_tests tests/export_test.cpp)
         target_include_directories(vestigium_sink_export_tests PRIVATE src)

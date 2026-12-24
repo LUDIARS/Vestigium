@@ -7,18 +7,21 @@ Vestigium 自体は **常駐 service ではなくライブラリ**。 「dev ser
 
 ## 1. CLI を試す
 
-```bash
-cd E:/Document/Ars/Vestigium
-npm run build
-node dist/cli/vestigium.js list
-node dist/cli/vestigium.js tail <service> -n 50
+[CLI の仕様](spec/feature/cli.md#ビルド) の手順でビルドする。
+
+```powershell
+.local/cli-build/Release/vestigium.exe list
+.local/cli-build/Release/vestigium.exe tail <service> -n 50
 ```
 
 ## 2. テスト
 
 ```bash
-npm test        # vitest run (全 25 テスト)
+npm test        # vitest run (TS の SDK)
 npm run typecheck
+ctest --test-dir .local/cli-build -C Release --output-on-failure    # C++
+# TS 版と C++ 版の CLI に同じ入力を渡して比べる (Node 22.18 以上。npm install は要らない)
+node cpp/tests/compat/compare-cli.mjs .local/cli-build/Release/vestigium.exe
 ```
 
 ## 3. サービスに組込む

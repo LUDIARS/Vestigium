@@ -3,7 +3,11 @@
   "description": "ログの読み取り。 収集側が使う走査と整形。",
   "presetRules": [],
   "templateRules": [],
+  "specRefs": ["spec/feature/cli.md"],
   "membership": [
+    {
+      "pathPattern": "^cpp/(?:src|include/vestigium)/log_[^/]+$"
+    },
     {
       "pathPattern": "^src/reader/(?:.*/)?[^/]+$"
     }

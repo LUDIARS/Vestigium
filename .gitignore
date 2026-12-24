@@ -4,6 +4,7 @@ dist/
 logs/
 .local/victorialogs/
 .local/sink-build/
+.local/cli-build/
 .vitest-tmp/
 .DS_Store
 

@@ -196,9 +196,14 @@ Actio #2033 の登録テストでは、旧日 stream が開く前に最新日の
 
 ## 6. CLI (standalone)
 
-`npx vestigium tail <service> [-n 200]` — 当日 file を follow
-`npx vestigium list` — log dir 配下の service 一覧
-`npx vestigium sweep [--retention 14]` — 強制 sweep
+C++ の実行ファイル `vestigium` ([仕様とビルド](./spec/feature/cli.md))。TS 版 (`npx vestigium`) は、
+TS の SDK を使うサービスがなくなるまで残す。
+
+`vestigium tail <service> [-n 50]` — 当日 file を follow
+`vestigium list` — log dir 配下の service 一覧
+`vestigium recent <service> [-n 200] [--level error,warn]` — 直近の行
+`vestigium search <service>... --pattern <regex> [-n 200]` — 横断検索
+`vestigium sweep [--retention 14] [--dry-run]` — 強制 sweep
 
 > Vestigium 単体で動かす想定。 Concordia が止まっていてもログは溜まり、
 > CLI で確認できる。
@@ -217,7 +222,7 @@ Actio #2033 の登録テストでは、旧日 stream が開く前に最新日の
 - multi-host (remote tail / SSH 経由)
 - Cernere 認証付き MCP
 - Web dashboard (Concordia の既存 dashboard をそのまま使う)
-- TS 以外の言語の SDK (Rust / C++ は別 issue)
+- TS 以外の言語の SDK (C++ は書く側を Portus の `portus/vestigium.hpp`、読む側を本リポの `cpp/` が持つ)
 
 ## 9. 依存
 
