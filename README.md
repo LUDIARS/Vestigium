@@ -22,18 +22,14 @@ service C ──┘                  │
 
 ```ts
 import { install } from '@ludiars/vestigium';
-import pino from 'pino';
 
 const vestigium = install({
   serviceCode: 'cernere',
   retentionDays: 14,
   captureConsole: true,   // console.log/error を hook
-  pinoTransport: true,    // pino logger を一緒に流す
 });
 
-// pino 例
-const logger = pino({}, vestigium.pinoDestination);
-logger.info({ req_id: 'abc' }, 'boot complete');
+vestigium.writer.write({ level: 'info', msg: 'boot complete', ctx: { req_id: 'abc' } });
 
 // シャットダウン
 await vestigium.shutdown();
@@ -59,18 +55,6 @@ sweep({ retentionDays: 7 }); // 強制 sweep
 > 機微情報 (API key / token / PII / payment / request body の生データ) は
 > service 側で必ず redact してから渡すこと。
 
-子プロセスの stdout/stderr を流す:
-
-```ts
-import { spawn } from 'node:child_process';
-import { createWriter } from '@ludiars/vestigium';
-import { redirectChild } from '@ludiars/vestigium/sdk';
-
-const child = spawn('node', ['worker.js']);
-const writer = createWriter({ serviceCode: 'cernere-worker' });
-redirectChild(child, { writer });
-```
-
 ## CLI
 
 ```bash
@@ -81,7 +65,7 @@ vestigium search cernere actio --pattern "ECONNRESET"
 vestigium sweep --retention 14       # 古いログ削除
 ```
 
-`vestigium` は C++ の実行ファイル。ビルドの方法と TS 版との違いは [CLI の仕様](./spec/feature/cli.md) を参照。
+`vestigium` は C++ の実行ファイル。ビルドの方法と、以前の TS 版との違いは [CLI の仕様](./spec/feature/cli.md) を参照。
 C++ から読むときは `vestigium_reader` (`vestigium/log_reader.hpp` ほか)、書くときは Portus の `portus/vestigium.hpp` を使う。
 
 ## Config
@@ -92,7 +76,6 @@ C++ から読むときは `vestigium_reader` (`vestigium/log_reader.hpp` ほか)
 | `logsDir` | `$VESTIGIUM_LOGS_DIR` or `<cwd>/logs` | 親 dir |
 | `retentionDays` | `14` | 過ぎたら sweeper が削除。 `0` で無効 |
 | `captureConsole` | `false` | `console.*` を hook |
-| `pinoTransport` | `false` | pino destination を expose |
 | `sweepIntervalMs` | `3600000` (1h) | 周期 sweep |
 
 env `VESTIGIUM_LOGS_DIR` で global 上書き可。

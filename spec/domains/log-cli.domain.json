@@ -9,12 +9,6 @@
   "membership": [
     {
       "pathPattern": "^cpp/src/cli/[^/]+$"
-    },
-    {
-      "pathPattern": "^src/cli/(?:.*/)?[^/]+$"
-    },
-    {
-      "pathPattern": "^cpp/tests/compat/[^/]+$"
     }
   ]
 }

@@ -12,9 +12,6 @@
     },
     {
       "pathPattern": "^cpp/tests/reader_test\\.cpp$"
-    },
-    {
-      "pathPattern": "^src/reader/(?:.*/)?[^/]+$"
     }
   ]
 }
