@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "vestigium/checkpoints.hpp"
 
 #ifdef _WIN32

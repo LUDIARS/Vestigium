@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "source_identity.hpp"
 
 #ifdef _WIN32

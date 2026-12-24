@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "vestigium/record.hpp"
 #include "vestigium/batch.hpp"
 

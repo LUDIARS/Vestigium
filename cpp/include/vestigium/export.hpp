@@ -1,3 +1,4 @@
+// Domain: log-export
 #pragma once
 
 #include "vestigium/checkpoints.hpp"

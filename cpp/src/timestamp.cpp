@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "timestamp.hpp"
 
 #include <algorithm>

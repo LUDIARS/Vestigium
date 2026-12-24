@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "vestigium/batch.hpp"
 #include "vestigium/checkpoint_key.hpp"
 #include "vestigium/victoria_http.hpp"

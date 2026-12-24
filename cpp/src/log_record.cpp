@@ -1,3 +1,4 @@
+// Domain: log-reading
 #include "vestigium/log_record.hpp"
 
 #include <algorithm>

@@ -1,3 +1,4 @@
+// Domain: log-export
 #ifdef _WIN32
 #include "diagnostics.hpp"
 #include "vestigium/export.hpp"

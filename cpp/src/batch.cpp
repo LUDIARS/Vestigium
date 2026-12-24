@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "vestigium/batch.hpp"
 
 #include <lorica/byte_view.hpp>

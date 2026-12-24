@@ -1,3 +1,4 @@
+// Domain: log-export
 #include "vestigium/export.hpp"
 
 #include "source_identity.hpp"
