@@ -1,0 +1,10 @@
+# libstdc++ は、暦の計算の桁あふれや char から char8_t への変換を意図して使う。
+# 標準ライブラリの中だけ、値の変化を報告する 3 つの検査から外す。このリポジトリのコードは外さない。
+[unsigned-integer-overflow]
+src:*/include/c++/*
+[implicit-signed-integer-truncation]
+src:*/include/c++/*
+[implicit-unsigned-integer-truncation]
+src:*/include/c++/*
+[implicit-integer-sign-change]
+src:*/include/c++/*

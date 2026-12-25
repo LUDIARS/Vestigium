@@ -5,6 +5,10 @@ logs/
 .local/victorialogs/
 .local/sink-build/
 .local/cli-build/
+.local/ninja-dev/
+.local/verify/
+.local/asan-ubsan/
+.local/fuzz/
 .vitest-tmp/
 .DS_Store
 

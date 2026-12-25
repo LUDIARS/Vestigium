@@ -17,7 +17,7 @@ void appendUtf8(std::u16string& out, std::string_view text) {
     const auto valid = portus::utf8_decode_lossy(text, false);
     for (std::size_t at = 0; at < valid.size();) {
         const auto lead = static_cast<unsigned char>(valid[at]);
-        const std::size_t length = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+        const std::size_t length = lead < 0x80 ? 1u : lead < 0xe0 ? 2u : lead < 0xf0 ? 3u : 4u;
         char32_t code = length == 1 ? lead : lead & (0xffu >> (length + 1));
         for (std::size_t index = 1; index < length; ++index) {
             code = (code << 6) | (static_cast<unsigned char>(valid[at + index]) & 0x3f);

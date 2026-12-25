@@ -30,6 +30,9 @@
     },
     {
       "pathPattern": "^augur\\.(?:contracts|inject)\\.json$"
+    },
+    {
+      "pathPattern": "^cpp/fuzz/vestigium/[^/]+\\.cpp$"
     }
   ]
 }

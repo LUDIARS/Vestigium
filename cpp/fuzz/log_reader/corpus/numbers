@@ -1,0 +1,6 @@
+{"ts":8.64e15,"service":"a","msg":"m","pid":-0}
+{"ts":8.65e15,"service":"a","msg":"m"}
+{"ts":-8.64e15,"service":"a","msg":"m"}
+{"ts":1e999,"service":"a","msg":"m"}
+{"ts":5e-324,"service":"a","msg":"m","ctx":[1e308,-1E-7,123456789012345678901234567890]}
+{"ts":01,"service":"a","msg":"m"}

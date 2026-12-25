@@ -1,0 +1,3 @@
+{"ts":"x","timestamp":"2026-11-25T09:00:14.2834+09:00","service":"fuzz","event":"heartbeat"}
+{"time":"2026-02-29T00:00:00Z","service":"fuzz","message":"no such day"}
+{"time":"2024-02-29T23:59:60Z","service":"fuzz","message":"leap"}

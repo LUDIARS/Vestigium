@@ -1,0 +1,2 @@
+(?<name>a|(b))(?:c)?\k<name>\1
+xbcbb

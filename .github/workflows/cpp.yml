@@ -30,9 +30,12 @@ jobs:
       matrix:
         include:
           - name: clang
+            preset: verify
             flags: ""
           - name: clang-asan-ubsan
-            flags: -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+            preset: asan-ubsan
+            # preset の sanitizer はこのリポジトリの target にだけ付くので、 Portus の分をここで足す
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -65,15 +68,18 @@ jobs:
           cmake --build build/lorica
           cmake --install build/lorica --prefix "$PWD/deps/prefix"
       - name: Configure
+        working-directory: cpp
         run: >
-          cmake -S cpp -B build/vestigium -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --preset ${{ matrix.preset }}
           -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
-          "-DCMAKE_C_FLAGS=${{ matrix.flags }}" "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
-          -DCMAKE_PREFIX_PATH="$PWD/deps/prefix" -DPORTUS_SOURCE_DIR="$PWD/deps/portus/cpp"
+          "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
+          -DCMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/deps/prefix" -DPORTUS_SOURCE_DIR="$GITHUB_WORKSPACE/deps/portus/cpp"
       - name: Build
-        run: cmake --build build/vestigium --parallel 4
+        working-directory: cpp
+        run: cmake --build --preset ${{ matrix.preset }} --parallel 4
       - name: Test
-        run: ctest --test-dir build/vestigium --output-on-failure --no-tests=error
+        working-directory: cpp
+        run: ctest --preset ${{ matrix.preset }}
 
   windows:
     name: windows-${{ matrix.compiler }}
@@ -127,7 +133,9 @@ jobs:
       - name: Configure and build
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
-          cmake -S cpp -B build/vestigium -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_PREFIX_PATH="%CD%/deps/prefix" -DPORTUS_SOURCE_DIR="%CD%/deps/portus/cpp" || exit /b 1
-          cmake --build build/vestigium --parallel 4 -- -k 0 || exit /b 1
+          cd cpp
+          cmake --preset verify -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_PREFIX_PATH="%GITHUB_WORKSPACE%/deps/prefix" -DPORTUS_SOURCE_DIR="%GITHUB_WORKSPACE%/deps/portus/cpp" || exit /b 1
+          cmake --build --preset verify --parallel 4 -- -k 0 || exit /b 1
       - name: Test
-        run: ctest --test-dir build/vestigium --output-on-failure --no-tests=error
+        working-directory: cpp
+        run: ctest --preset verify

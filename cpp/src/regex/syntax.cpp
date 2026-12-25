@@ -343,7 +343,7 @@ private:
             const auto control = peek(1);
             if (!isLetter(control) && !(inClass && (isDigit(control) || control == u'_'))) return u'\\';
             at_ += 2;
-            return control & 0x1f;
+            return static_cast<char16_t>(control & 0x1f);
         }
         ++at_;
         switch (letter) {

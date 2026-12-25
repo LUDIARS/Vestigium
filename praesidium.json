@@ -2,6 +2,44 @@
   "version": 1,
   "native": [
     {
+      "file": "cpp/fuzz/log_reader/fuzz_log_record.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-19a7c02"
+      ]
+    },
+    {
+      "file": "cpp/fuzz/regex/fuzz_regex.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/fuzz/replay_main.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ]
+    },
+    {
+      "file": "cpp/fuzz/vestigium/fuzz_batch.cpp",
+      "standard": "c++23",
+      "includes": [
+        "cpp/include",
+        "cpp/src"
+      ],
+      "packages": [
+        "portus-6eacf37"
+      ]
+    },
+    {
       "file": "cpp/src/batch.cpp",
       "standard": "c++23",
       "includes": [
