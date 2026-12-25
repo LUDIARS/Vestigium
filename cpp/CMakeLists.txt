@@ -43,11 +43,6 @@ add_library(vestigium_sink_core STATIC
 target_include_directories(vestigium_sink_core PUBLIC include)
 target_link_libraries(vestigium_sink_core PUBLIC portus::portus PRIVATE Lorica::boundary)
 vestigium_setup_target(vestigium_sink_core)
-# The generated Augur runtime converts char to unsigned char implicitly, and MSVC sees unused parameters in it (C4100).
-# Its template is edited in Augur, so these files keep those warnings out of the errors.
-set_source_files_properties(
-    src/diagnostics.cpp src/export.cpp src/record.cpp src/victoria_http.cpp
-    PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:MSVC>:/wd4100;/wd4365>;$<$<CXX_COMPILER_ID:Clang>:-Wno-error=sign-conversion>")
 
 if(WIN32)
     target_sources(vestigium_sink_core PRIVATE src/checkpoints.cpp src/diagnostics.cpp src/export.cpp src/source_identity.cpp)
